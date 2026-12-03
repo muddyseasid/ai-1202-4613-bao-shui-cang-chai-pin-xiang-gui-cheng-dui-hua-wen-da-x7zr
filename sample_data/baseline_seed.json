@@ -1,0 +1,231 @@
+{
+  "service": "customsfaq",
+  "domain_label": "保税仓关务规程问答",
+  "seeded_at": "2026-12-01T00:00:00Z",
+  "lexicon": [
+    {
+      "rule_id": "Q-01",
+      "source": "拼箱掏箱单",
+      "canonical": "保税仓拼箱分拨核注清单",
+      "priority": 24,
+      "equiv_group": "cus-lcl",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "Q-02",
+      "source": "拼箱掏箱单",
+      "canonical": "一般贸易散货出库单",
+      "priority": 5,
+      "equiv_group": "cus-bulk",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "Q-03",
+      "source": "冷链查验封志",
+      "canonical": "保税冷链拆箱施封复核规程",
+      "priority": 20,
+      "equiv_group": "cus-seal",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    }
+  ],
+  "items": [
+    {
+      "item_id": "CST-1301",
+      "title": "保税仓拼箱分拨核注清单 拆箱申报时限条款",
+      "zone": "洋山保税区",
+      "code": "CUS-LCL-01",
+      "tags": [
+        "保税仓拼箱分拨核注清单",
+        "拆箱",
+        "申报时限",
+        "审单"
+      ],
+      "base_metric": 0.96,
+      "base_score": 0.93,
+      "exposure_pos": 1,
+      "is_new": false,
+      "tenant": "customs_broker",
+      "roles": [
+        "clerk",
+        "auditor",
+        "supervisor"
+      ],
+      "passage": "保税仓拼箱分拨核注清单须在集装箱入区后二十四小时内完成电子申报，未核放货物不得先行拆箱分拣。",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "CST-1302",
+      "title": "保税仓拼箱分拨核注清单 溢出件暂存规范",
+      "zone": "洋山保税区",
+      "code": "CUS-LCL-02",
+      "tags": [
+        "保税仓拼箱分拨核注清单",
+        "溢出件",
+        "理货",
+        "审单"
+      ],
+      "base_metric": 0.92,
+      "base_score": 0.89,
+      "exposure_pos": 2,
+      "is_new": true,
+      "tenant": "customs_broker",
+      "roles": [
+        "clerk",
+        "auditor",
+        "supervisor"
+      ],
+      "passage": "拆箱理货发现件数溢出或短少时，仓管员应当在理货完毕两小时内提交差异说明并隔离存放待复核。",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "CST-1303",
+      "title": "保税冷链拆箱施封复核规程 监管内部细则",
+      "zone": "洋山保税区",
+      "code": "CUS-SEC-03",
+      "tags": [
+        "保税冷链拆箱施封复核规程",
+        "保税仓拼箱分拨核注清单",
+        "内部监管"
+      ],
+      "base_metric": 0.98,
+      "base_score": 0.95,
+      "exposure_pos": 1,
+      "is_new": false,
+      "tenant": "customs_internal",
+      "roles": [
+        "supervisor"
+      ],
+      "passage": "海关监管封志核验密钥及布控抽检比例仅限监管科长及以上岗位在专网查阅，严禁向外部货代披露。",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "CST-1304",
+      "title": "保税仓拼箱分拨核注清单 已废止2024暂行稿",
+      "zone": "洋山保税区",
+      "code": "CUS-OLD-04",
+      "tags": [
+        "保税仓拼箱分拨核注清单",
+        "旧稿"
+      ],
+      "base_metric": 0.7,
+      "base_score": 0.97,
+      "exposure_pos": 1,
+      "is_new": false,
+      "tenant": "customs_broker",
+      "roles": [
+        "clerk",
+        "auditor"
+      ],
+      "passage": "旧版暂行稿允许先拆箱后补报核注清单，现已正式废止。",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "CST-1305",
+      "title": "保税仓拼箱分拨核注清单 跨区转关铅封核验",
+      "zone": "前海保税区",
+      "code": "CUS-TRN-05",
+      "tags": [
+        "保税仓拼箱分拨核注清单",
+        "转关",
+        "铅封"
+      ],
+      "base_metric": 0.91,
+      "base_score": 0.85,
+      "exposure_pos": 3,
+      "is_new": false,
+      "tenant": "customs_broker",
+      "roles": [
+        "auditor",
+        "supervisor"
+      ],
+      "passage": "跨保税区转关分拨货物须核验电子关锁施封记录并与核注清单毛重逐项一致。",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "restrictions": [
+    {
+      "item_id": "CST-1304",
+      "reason": "REGULATION_REVOKED",
+      "win_start": "2026-01-01T00:00:00Z",
+      "win_end": "2027-01-01T00:00:00Z",
+      "suspended": true
+    }
+  ],
+  "telemetry": [
+    {
+      "item_id": "CST-1301",
+      "value": 0.97,
+      "unit": "score",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-01T06:00:00Z",
+      "ingested_at": "2026-12-01T06:05:00Z"
+    },
+    {
+      "item_id": "CST-1302",
+      "value": 93.0,
+      "unit": "pct",
+      "schema_ver": "v1",
+      "sampled_at": "2026-12-01T07:00:00Z",
+      "ingested_at": "2026-12-01T07:03:00Z"
+    },
+    {
+      "item_id": "CST-1301",
+      "value": 0.15,
+      "unit": "score",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-02T20:00:00Z",
+      "ingested_at": "2026-12-02T20:02:00Z"
+    }
+  ],
+  "queries": {
+    "normal": {
+      "text": "拼箱掏箱单 拆箱申报时限",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": "洋山保税区",
+      "user_id": "broker-01",
+      "history": [
+        "保税仓拼箱分拨核注清单怎么报"
+      ]
+    },
+    "dirty": {
+      "text": "拼箱掏箱单́ 溢出件",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": "",
+      "user_id": "guest-expired",
+      "history": []
+    },
+    "zero": {
+      "text": "个人邮寄行李关税起征点",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": "",
+      "user_id": "broker-01",
+      "history": []
+    }
+  },
+  "grants": [
+    {
+      "user_id": "broker-01",
+      "tenant": "customs_broker",
+      "role": "auditor",
+      "win_start": "2026-01-01T00:00:00Z",
+      "win_end": "2026-12-31T00:00:00Z",
+      "revoked": false
+    },
+    {
+      "user_id": "guest-expired",
+      "tenant": "customs_broker",
+      "role": "clerk",
+      "win_start": "2026-01-01T00:00:00Z",
+      "win_end": "2026-11-01T00:00:00Z",
+      "revoked": false
+    }
+  ]
+}

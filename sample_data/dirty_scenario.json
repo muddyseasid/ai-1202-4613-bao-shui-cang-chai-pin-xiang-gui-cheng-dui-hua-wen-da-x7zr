@@ -1,0 +1,89 @@
+{
+  "service": "customsfaq",
+  "dirty_batch_id": "cst-dirty-batch-01",
+  "valid_batch_id": "cst-valid-batch-01",
+  "normal_query": {
+    "text": "拼箱掏箱单 拆箱申报时限",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": "洋山保税区",
+    "user_id": "broker-01",
+    "history": [
+      "保税仓拼箱分拨核注清单怎么报"
+    ]
+  },
+  "dirty_query": {
+    "text": "拼箱掏箱单́ 溢出件",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": "",
+    "user_id": "guest-expired",
+    "history": []
+  },
+  "zero_query": {
+    "text": "个人邮寄行李关税起征点",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": "",
+    "user_id": "broker-01",
+    "history": []
+  },
+  "stage_valid_rows": [
+    {
+      "item_id": "CST-1306",
+      "title": "保税仓拼箱分拨核注清单 夜间查验预约细则",
+      "zone": "洋山保税区",
+      "code": "CUS-LCL-06",
+      "tags": [
+        "保税仓拼箱分拨核注清单",
+        "夜间",
+        "查验"
+      ],
+      "base_metric": 0.94,
+      "base_score": 0.9,
+      "exposure_pos": 2,
+      "is_new": true,
+      "tenant": "customs_broker",
+      "roles": [
+        "clerk",
+        "auditor",
+        "supervisor"
+      ],
+      "passage": "夜间查验拼箱核注清单须在当日十六时前提交预约回执并安排理货员到场。",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "stage_rows": [
+    {
+      "item_id": "CST-1306",
+      "title": "保税仓拼箱分拨核注清单 夜间查验预约细则",
+      "zone": "洋山保税区",
+      "code": "CUS-LCL-06",
+      "tags": [
+        "保税仓拼箱分拨核注清单",
+        "夜间",
+        "查验"
+      ],
+      "base_metric": 0.94,
+      "base_score": 0.9,
+      "exposure_pos": 2,
+      "is_new": true,
+      "tenant": "customs_broker",
+      "roles": [
+        "clerk",
+        "auditor",
+        "supervisor"
+      ],
+      "passage": "夜间查验拼箱核注清单须在当日十六时前提交预约回执并安排理货员到场。",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "",
+      "title": "缺条文正文脏数据",
+      "zone": "洋山保税区",
+      "code": "",
+      "tags": [],
+      "base_metric": -1.0,
+      "base_score": 0.2
+    }
+  ]
+}

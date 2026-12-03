@@ -1,0 +1,68 @@
+{
+  "service": "customsfaq",
+  "title": "保税仓拆拼箱规程对话问答",
+  "actor": "保税区关务审单专员",
+  "mode": "dialog_rag",
+  "http": {
+    "host": "0.0.0.0",
+    "port": 18252,
+    "endpoint": "/api/v1/answers"
+  },
+  "storage": {
+    "engine": "sqlite3-wal",
+    "env_var": "CUSTOMSFAQ_DB_PATH",
+    "default_path": "data/customsfaq_ledger.sqlite3"
+  },
+  "domain_schema": {
+    "zone_field": "bonded_zone",
+    "metric_name": "clause_trust_score",
+    "metric_unit": "score",
+    "alt_unit": "pct",
+    "alt_scale": 0.01,
+    "result_field": "cited_passages"
+  },
+  "modules": [
+    {
+      "id": "M1",
+      "package": "dialog_rewriter",
+      "title": "多轮指代改写与偏移",
+      "entry": "lexicon"
+    },
+    {
+      "id": "M2",
+      "package": "clause_corpus",
+      "title": "规程文档增量与修订",
+      "entry": "stage/publish/restore"
+    },
+    {
+      "id": "M3",
+      "package": "clearance_acl",
+      "title": "租户密级与授权有效期",
+      "entry": "restrictions"
+    },
+    {
+      "id": "M4",
+      "package": "passage_retriever",
+      "title": "条文片段双路检索",
+      "entry": "answers"
+    },
+    {
+      "id": "M5",
+      "package": "doc_freshness",
+      "title": "规程修订双时点核对",
+      "entry": "telemetry"
+    },
+    {
+      "id": "M6",
+      "package": "grounded_synthesizer",
+      "title": "逐字引文答案合成",
+      "entry": "answers"
+    },
+    {
+      "id": "M7",
+      "package": "session_ledger",
+      "title": "会话引文台账与失效",
+      "entry": "receipt/feedback"
+    }
+  ]
+}
