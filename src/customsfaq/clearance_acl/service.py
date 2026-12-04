@@ -80,10 +80,9 @@ class BondedClauseRestrictionService:
                 "ON CONFLICT(cst_state_key) DO UPDATE SET cst_state_json=excluded.cst_state_json, cst_updated_at=excluded.cst_updated_at",
                 (cst_k, cst_doc, cst_at),
             )
-            self._cst_conn.execute(
-                "UPDATE cst_edition_ledger SET cst_generation = cst_generation + 1, cst_updated_at = ? WHERE cst_domain_slot = ?",
-                (cst_at, "restriction"),
-            )
+            # 授权凭据是按用户隔离的运行时状态（见 cst_runtime_state 表职责），
+            # 不推进四维内容世代：撤一人只在该用户回执核验时按最新授权判定失效，
+            # 其他审单员绑定同一内容世代的回执继续有效。
         return {"user_id": cst_uid, "revoked": cst_rev, "restriction_generation": self.current_cst_rest_gen()}
 
     def get_cst_grant(self, cst_uid: Optional[str]) -> Optional[BondedClauseAccessGrant]:

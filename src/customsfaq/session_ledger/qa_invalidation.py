@@ -16,8 +16,8 @@ def cst_compute_edition_digest(cst_editions: BondedClauseEditionVector, cst_iids
     return hashlib.sha256(cst_body.encode("utf-8")).hexdigest()[:24]
 
 
-def cst_build_receipt_id(cst_at: str, clause_query: str, cst_dig: str) -> str:
-    cst_seed = f"{cst_at}|{clause_query}|{cst_dig}|SES"
+def cst_build_receipt_id(cst_at: str, clause_query: str, cst_dig: str, cst_owner: str = "") -> str:
+    cst_seed = f"{cst_at}|{clause_query}|{cst_dig}|{cst_owner or ''}|SES"
     return "SES-" + hashlib.sha256(cst_seed.encode("utf-8")).hexdigest()[:12].upper()
 
 

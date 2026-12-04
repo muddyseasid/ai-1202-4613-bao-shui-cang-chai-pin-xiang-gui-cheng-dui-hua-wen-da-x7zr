@@ -14,6 +14,7 @@ from customsfaq.db_store import CustomsRagLedger, resolve_cst_db_path
 from customsfaq.http_app import create_cst_http_server
 from customsfaq.pipeline import (
     BondedClausePipelineConflictError,
+    BondedClausePipelineReceiptForbiddenError,
     BondedClausePipelineStaleReceiptError,
     CustomsQaPipeline,
 )
@@ -85,13 +86,16 @@ def build_cst_parser() -> argparse.ArgumentParser:
     p_rest.add_argument("--expected-gen", type=int, required=True, help="预期当前目录世代号")
     p_rest.add_argument("--at", default="2026-12-02T11:10:00Z", help="操作时间戳")
 
-    p_verify = sub.add_parser("verify-receipt", help="校验历史回执是否仍然有效")
+    p_verify = sub.add_parser("verify-receipt", help="校验历史回执是否仍然有效（可指定原审单员与核验时刻）")
     p_verify.add_argument("--receipt-id", required=True, help="回执编号")
+    p_verify.add_argument("--user-id", default=None, help="核验调用方用户标识（须与回执归属一致）")
+    p_verify.add_argument("--at", default=None, help="核验时刻戳（ISO-8601 UTC，默认当前时间）")
 
     p_fb = sub.add_parser("feedback", help="提交绑定回执的确认反馈")
     p_fb.add_argument("--receipt-id", required=True, help="回执编号")
     p_fb.add_argument("--note", default="cli_confirmed", help="反馈备注")
     p_fb.add_argument("--at", default="2026-12-02T11:15:00Z", help="反馈时间戳")
+    p_fb.add_argument("--user-id", default=None, help="提交反馈的审单员用户标识（须与回执归属一致）")
 
     return parser
 
@@ -208,16 +212,23 @@ def run_cst_cli(argv: Optional[Sequence[str]] = None) -> int:
             return 0
 
         if ns.command == "verify-receipt":
-            chk = pipe.verify_cst_receipt(ns.receipt_id)
+            chk = pipe.verify_cst_receipt(ns.receipt_id, user_id=ns.user_id, at=ns.at)
             _print_cst_json(chk)
             return 0 if chk["valid"] else 2
 
         if ns.command == "feedback":
-            _print_cst_json(pipe.submit_cst_feedback(ns.receipt_id, ns.note, ns.at))
+            _print_cst_json(
+                pipe.submit_cst_feedback(ns.receipt_id, ns.note, ns.at, user_id=ns.user_id)
+            )
             return 0
 
         return 2
-    except (BondedClausePipelineConflictError, BondedClausePipelineStaleReceiptError, ValueError) as exc:
+    except (
+        BondedClausePipelineConflictError,
+        BondedClausePipelineStaleReceiptError,
+        BondedClausePipelineReceiptForbiddenError,
+        ValueError,
+    ) as exc:
         _print_cst_json({"error": str(exc)})
         return 2
     finally:

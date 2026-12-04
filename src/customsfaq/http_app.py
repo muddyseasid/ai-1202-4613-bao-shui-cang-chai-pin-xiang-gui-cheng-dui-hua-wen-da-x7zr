@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from customsfaq.pipeline import (
     BondedClausePipelineConflictError,
+    BondedClausePipelineReceiptForbiddenError,
     BondedClausePipelineStaleReceiptError,
     CustomsQaPipeline,
 )
@@ -157,10 +158,20 @@ class BondedClauseRequestHandler(BaseHTTPRequestHandler):
         if route.startswith("/api/v1/receipts/"):
             rid = urllib.parse.unquote(route[len("/api/v1/receipts/"):])
             if "/" not in rid and rid:
-                chk = self._pipe.verify_cst_receipt(rid)
-                code = HTTPStatus.OK if chk["valid"] else HTTPStatus.CONFLICT
+                actor = (
+                    qs.get("user_id", qs.get("actor_user_id", qs.get("actor", [""])))[0]
+                    or self.headers.get("X-Actor-User-Id", "")
+                ).strip()
+                check_at = qs.get("at", [""])[0].strip() or None
+                chk = self._pipe.verify_cst_receipt(rid, user_id=actor or None, at=check_at)
                 if chk["reason_code"] == "CST_RECEIPT_NOT_FOUND":
                     code = HTTPStatus.NOT_FOUND
+                elif chk["valid"]:
+                    code = HTTPStatus.OK
+                elif chk["reason_code"] == "CST_RECEIPT_OWNER_MISMATCH":
+                    code = HTTPStatus.FORBIDDEN
+                else:
+                    code = HTTPStatus.CONFLICT
                 self._send_cst_json(code, chk)
                 return
 
@@ -258,10 +269,15 @@ class BondedClauseRequestHandler(BaseHTTPRequestHandler):
 
             if route.startswith("/api/v1/receipts/") and route.endswith("/feedback"):
                 rid = urllib.parse.unquote(route[len("/api/v1/receipts/"):-len("/feedback")])
+                actor = str(
+                    body.get("user_id", body.get("actor_user_id", ""))
+                    or self.headers.get("X-Actor-User-Id", "")
+                ).strip() or None
                 res = self._pipe.submit_cst_feedback(
                     receipt_id=rid,
                     note=str(body.get("note", "verified")),
                     at=at,
+                    user_id=actor,
                 )
                 self._send_cst_json(HTTPStatus.OK, res)
                 return
@@ -272,6 +288,14 @@ class BondedClauseRequestHandler(BaseHTTPRequestHandler):
             )
         except BondedClausePipelineConflictError as exc:
             self._send_cst_json(HTTPStatus.CONFLICT, {"error": str(exc), "conflict": True})
+        except BondedClausePipelineReceiptForbiddenError as exc:
+            self._send_cst_json(
+                HTTPStatus.FORBIDDEN,
+                {
+                    "error": "CST_RECEIPT_OWNER_FORBIDDEN",
+                    "check": exc.cst_check.serialize_cst_check(),
+                },
+            )
         except BondedClausePipelineStaleReceiptError as exc:
             self._send_cst_json(
                 HTTPStatus.CONFLICT,

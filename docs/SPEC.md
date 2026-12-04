@@ -33,9 +33,9 @@
 - `POST /api/v1/catalog/stage` → `200 OK`：校验待发布批次，合法行写入暂存表，非法行原样返回至 `rejected`。
 - `POST /api/v1/catalog/publish` → `200 OK` / `409 Conflict`：校验 `expected_generation` 乐观锁后签发新世代。
 - `POST /api/v1/catalog/restore` → `200 OK` / `409 Conflict`：按历史快照恢复主目录并继续递增目录世代号，保留独立禁售约束。
-- `POST /api/v1/restrictions` / `POST /api/v1/grants` / `POST /api/v1/telemetry` → `200 OK`：分别推进 `restriction` / `telemetry` 世代。
-- `GET /api/v1/receipts/<receipt_id>` → `200 OK`（有效） / `409 Conflict`（世代已漂移） / `404 Not Found`。
-- `POST /api/v1/receipts/<receipt_id>/feedback` → `200 OK` / `409 Conflict`（陈旧回执拦截）。
+- `POST /api/v1/restrictions` / `POST /api/v1/grants` / `POST /api/v1/telemetry` → `200 OK`：分别推进 `restriction`（禁售规则）/ `telemetry` 世代。`/grants` 写入 `cst_runtime_state` 中按用户隔离的授权凭据（密级租户、角色与半开授权窗），**不推进四维内容世代**；授权失效（撤权或越窗）在该用户回执核验时按最新凭据判定，爆炸半径仅限回执归属人。
+- `GET /api/v1/receipts/<receipt_id>` → `200 OK`（有效） / `403 Forbidden`（核验调用方与回执归属 `owner_user_id` 不一致，可经 `?user_id=`/`?actor=` 或 `X-Actor-User-Id` 声明） / `409 Conflict`（世代已漂移，或归属审单员授权已撤销/超出 `[start,end)` 窗，核验时刻可经 `?at=` 指定） / `404 Not Found`。不带身份的核验保留仅校对四维世代的运维兼容行为。
+- `POST /api/v1/receipts/<receipt_id>/feedback` → `200 OK` / `403 Forbidden`（代他人回执反馈） / `409 Conflict`（陈旧回执或授权失效拦截，请求体可带 `user_id`）。
 
 ## 4. CLI 子命令约定
 
@@ -43,4 +43,5 @@
 - `python3 -m customsfaq status`：打印当前数据库状态与四维世代。
 - `python3 -m customsfaq ask-customs --query "..." [--at ...] [--zone ...]`：执行单次查询并输出结构化 JSON。
 - `python3 -m customsfaq demo-dirty`：一键演示脏查询退化、零结果轨迹与坏行隔离。
-- `python3 -m customsfaq stage / publish / restore / verify-receipt / feedback`：直接从终端验证目录发布、回滚与回执防漂移。
+- `python3 -m customsfaq stage / publish / restore / verify-receipt / feedback`：直接从终端验证目录发布、回滚与回执防漂移。`verify-receipt` 支持 `--user-id`/`--at` 做归属与授权窗核验，`feedback` 支持 `--user-id`。
+- `python3 scripts/audit_lcl_scenario.py`：一键回放“审单员续写拆拼箱”完整动线（多轮指代、混密级过滤、逐字引文、回执归属与撤权隔离），39 项断言全部通过时退出码为 0，并写出 `data/audit_lcl_report.json`。

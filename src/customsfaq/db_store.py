@@ -105,7 +105,8 @@ def _build_cst_schema_statements() -> Tuple[str, ...]:
             cst_editions_json TEXT NOT NULL,
             cst_edition_digest TEXT NOT NULL,
             cst_result_ids_json TEXT NOT NULL,
-            cst_feedback_cnt INTEGER NOT NULL DEFAULT 0
+            cst_feedback_cnt INTEGER NOT NULL DEFAULT 0,
+            cst_owner_user_id TEXT NOT NULL DEFAULT ''
         )
         """,
         """
@@ -145,6 +146,12 @@ class CustomsRagLedger:
         with self._cst_conn:
             for ddl_sql in _build_cst_schema_statements():
                 self._cst_conn.execute(ddl_sql)
+            # 旧快照库升级：回执归属审单员列后补（新库 DDL 已含该列）。
+            cst_rcpt_cols = {str(r[1]) for r in self._cst_conn.execute("PRAGMA table_info(cst_issued_receipts)")}
+            if "cst_owner_user_id" not in cst_rcpt_cols:
+                self._cst_conn.execute(
+                    "ALTER TABLE cst_issued_receipts ADD COLUMN cst_owner_user_id TEXT NOT NULL DEFAULT ''"
+                )
             for slot_name in CST_EDITION_SLOTS:
                 self._cst_conn.execute(
                     "INSERT OR IGNORE INTO cst_edition_ledger (cst_domain_slot, cst_generation, cst_updated_at) VALUES (?, ?, ?)",

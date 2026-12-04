@@ -84,7 +84,13 @@ def load_cst_baseline_seed(
 
         snapshot_items = []
         for row in payload.get("items", []):
-            extra = dict(row.get("extra_meta", {}))
+            # 基线种子把正文、租户与角色密级直接放在行顶层（与 stage 行契约一致）；
+            # 运行时 ACL 与逐字引文统一从 clause_meta_json 读取，这里必须并入 meta，
+            # 否则不同密级条目会丢失 tenant/roles 判定并退化为标题引文。
+            extra = dict(row.get("extra_meta", {})) if isinstance(row.get("extra_meta"), dict) else {}
+            for cst_meta_key in ("passage", "tenant", "roles"):
+                if cst_meta_key in row and row[cst_meta_key] is not None:
+                    extra[cst_meta_key] = row[cst_meta_key]
             tags = list(row.get("tags", []))
             conn.execute(
                 "INSERT OR REPLACE INTO cst_active_clauses "

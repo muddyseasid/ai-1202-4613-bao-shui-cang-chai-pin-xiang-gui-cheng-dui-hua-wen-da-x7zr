@@ -13,7 +13,11 @@ from customsfaq.clearance_acl.service import BondedClauseRestrictionService
 from customsfaq.passage_retriever.service import BondedClauseRecallService
 from customsfaq.doc_freshness.service import BondedClauseTelemetryService
 from customsfaq.grounded_synthesizer.service import BondedClauseRankerService
-from customsfaq.session_ledger.service import BondedClauseAuditService, BondedClauseStaleReceiptError
+from customsfaq.session_ledger.service import (
+    BondedClauseAuditService,
+    BondedClauseReceiptForbiddenError,
+    BondedClauseStaleReceiptError,
+)
 
 
 class CustomsQaPipeline:
@@ -97,6 +101,7 @@ class CustomsQaPipeline:
                 bundle.cst_tel_gen,
                 at,
                 export_receipt_path,
+                cst_owner_user_id=user_id or "",
             )
             plan_data = plan.serialize_cst_plan()
             return {
@@ -178,15 +183,27 @@ class CustomsQaPipeline:
         with self.cst_lock:
             return self.cst_ranker.reset_cst_breaker(at)
 
-    def verify_cst_receipt(self, receipt_id: str) -> Dict[str, Any]:
+    def verify_cst_receipt(
+        self,
+        receipt_id: str,
+        user_id: Optional[str] = None,
+        at: Optional[str] = None,
+    ) -> Dict[str, Any]:
         with self.cst_lock:
-            chk = self.cst_audit.verify_cst_receipt(receipt_id)
+            chk = self.cst_audit.verify_cst_receipt(receipt_id, cst_actor_user_id=user_id, cst_at=at)
             return chk.serialize_cst_check()
 
-    def submit_cst_feedback(self, receipt_id: str, note: str, at: str) -> Dict[str, Any]:
+    def submit_cst_feedback(
+        self,
+        receipt_id: str,
+        note: str,
+        at: str,
+        user_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
         with self.cst_lock:
-            return self.cst_audit.submit_cst_feedback(receipt_id, note, at)
+            return self.cst_audit.submit_cst_feedback(receipt_id, note, at, cst_actor_user_id=user_id)
 
 
 BondedClausePipelineConflictError = BondedClauseCatalogConflictError
 BondedClausePipelineStaleReceiptError = BondedClauseStaleReceiptError
+BondedClausePipelineReceiptForbiddenError = BondedClauseReceiptForbiddenError
